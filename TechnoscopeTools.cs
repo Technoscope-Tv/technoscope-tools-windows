@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın ve IP ağ saha araçları")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Technoscope
 {
@@ -1737,7 +1737,7 @@ namespace Technoscope
 
         public AnaForm()
         {
-            Text = Baslik;
+            Text = Baslik + " v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             if (Program.SonKonum.HasValue) { StartPosition = FormStartPosition.Manual; Location = Program.SonKonum.Value; }
@@ -1785,7 +1785,7 @@ namespace Technoscope
             SosyalEkle(header, 870);
             header.Controls.Add(new Label { Text = "Technoscope Tools", Location = new Point(126, 22), AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 20f), BackColor = Koyu });
             header.Controls.Add(new Label { Text = Dil.S("app.subtitle") + "  ·  ST 2110 · AES67 · Genlock · NTP · DNS", Location = new Point(129, 64), AutoSize = true, UseMnemonic = false, ForeColor = AcikMavi, Font = new Font("Segoe UI", 10.5f), BackColor = Koyu });
-            var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope", Location = new Point(129, 86), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
+            var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope  ·  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(129, 86), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
             header.Controls.Add(lblBy);
             Guncelleme.Bagla(this, lblBy, () => pingCalisiyor, Baslik, Dil.T("Güncellemeden önce ping'i durdurun.", "Stop the ping before updating.", "Vor dem Aktualisieren bitte den Ping stoppen."));
 
