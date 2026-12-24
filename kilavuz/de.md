@@ -190,23 +190,14 @@ Prüft, ob ein TCP-Port eines Geräts offen ist.
 - **Keine Antwort:** Gerät aus, nicht erreichbar oder eine Firewall verwirft den Port stillschweigend.
 - Nur TCP lässt sich testen; UDP-Ports (z. B. PTP, NTP) nicht.
 
-## Meine Ordner {#klasor}
-
-Häufig benutzte Ordner direkt aus der Taskleiste öffnen.
-
-1. Links **Meine Ordner** öffnen.
-2. Mit **Durchsuchen…** einen Ordner wählen, den Pfad eingeben und **Hinzufügen** drücken, oder einen Ordner auf die Liste ziehen.
-3. Das Programmsymbol in der Taskleiste mit der **rechten Maustaste** anklicken und den Ordner wählen.
-
-- Für die Nutzung bei geschlossenem Programm: Rechtsklick auf das Symbol, **An Taskleiste anheften**.
-- **▲ / ▼** ändern die Reihenfolge, **Entfernen** nimmt den Ordner aus der Liste (der Ordner selbst bleibt).
-- Netzwerkordner gehen auch (\\\\server\\freigabe).
-- Nach einem Update heißt die exe anders: das Symbol lösen und neu anheften.
-
 ## Sprache und Design {#ayarlar}
 
 - **Sprache:** Türkçe, English oder Deutsch in der Liste im Kopfbereich.
 - **Design:** die Taste ☾ / ☀ im Kopfbereich wechselt zwischen dunkel und hell. Beim ersten Start wird das Windows-Design übernommen.
+
+## Desktop-Verknüpfung {#kisayol}
+
+**Desktop-Verknüpfung erstellen** im linken Menü legt die Verknüpfung "Technoscope Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
 
 ## Aktualisierung {#guncelleme}
 
@@ -218,7 +209,7 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 - Läuft ein Ping, ihn zuerst stoppen.
 - Ihre Einstellungen bleiben erhalten.
 - Liegt das Programm in einem Ordner ohne Schreibrecht, öffnet sich die Release-Seite im Browser; dort die neue Zip-Datei laden.
-- Zeigt eine Desktop-Verknüpfung auf die alte exe, die Verknüpfung für die neue exe neu anlegen (der Dateiname enthält die Version).
+- Mit **Nach Updates suchen** im linken Menü kann jederzeit selbst geprüft werden.
 
 ## Kontakt {#iletisim}
 

@@ -20,15 +20,14 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
-using Kabuk = System.Windows.Shell; // görev çubuğu sağ tık menüsü (WPF)
 
 [assembly: AssemblyTitle("Technoscope Tools")]
 [assembly: AssemblyProduct("Technoscope Tools")]
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın ve IP ağ saha araçları")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace Technoscope
 {
@@ -77,19 +76,12 @@ namespace Technoscope
             { "tool.dns", new[] { "DNS Sorgu", "DNS Lookup", "DNS-Abfrage" } },
             { "tool.ping", new[] { "Ping", "Ping", "Ping" } },
             { "tool.port", new[] { "Port Testi", "Port Test", "Port-Test" } },
-            { "sec.short", new[] { "Kısayollar", "Shortcuts", "Schnellzugriff" } },
-            { "tool.klasor", new[] { "Klasörlerim", "My Folders", "Meine Ordner" } },
-            { "klasor.path", new[] { "Klasör yolu", "Folder path", "Ordnerpfad" } },
-            { "klasor.browse", new[] { "Gözat…", "Browse…", "Durchsuchen…" } },
-            { "klasor.add", new[] { "Ekle", "Add", "Hinzufügen" } },
-            { "klasor.open", new[] { "Aç", "Open", "Öffnen" } },
-            { "klasor.remove", new[] { "Kaldır", "Remove", "Entfernen" } },
-            { "klasor.up", new[] { "▲ Yukarı", "▲ Up", "▲ Nach oben" } },
-            { "klasor.down", new[] { "▼ Aşağı", "▼ Down", "▼ Nach unten" } },
-            { "klasor.notfound", new[] { "Klasör bulunamadı", "Folder not found", "Ordner nicht gefunden" } },
-            { "klasor.hint", new[] { "Listedeki klasörler, görev çubuğundaki program simgesine sağ tıklayınca çıkar ve doğrudan açılır. Program kapalıyken de çıkması için simgeyi görev çubuğuna sabitleyin. Klasörü pencereye sürükleyip de ekleyebilirsiniz.",
-                                     "The folders in this list appear when you right-click the program icon on the taskbar, and open directly. Pin the icon to the taskbar to have them while the program is closed. You can also drag a folder onto the list.",
-                                     "Die Ordner dieser Liste erscheinen beim Rechtsklick auf das Programmsymbol in der Taskleiste und öffnen sich direkt. Damit sie auch bei geschlossenem Programm da sind, das Symbol an die Taskleiste anheften. Ordner können auch auf die Liste gezogen werden." } },
+            { "act.shortcut", new[] { "Masaüstü kısayolu oluştur", "Create desktop shortcut", "Desktop-Verknüpfung erstellen" } },
+            { "act.update", new[] { "Güncellemeleri denetle", "Check for updates", "Nach Updates suchen" } },
+            { "shortcut.done", new[] { "Masaüstüne kısayol oluşturuldu.", "A shortcut was created on the desktop.", "Die Verknüpfung wurde auf dem Desktop erstellt." } },
+            { "shortcut.fail", new[] { "Kısayol oluşturulamadı:", "The shortcut could not be created:", "Die Verknüpfung konnte nicht erstellt werden:" } },
+            { "update.latest", new[] { "Program güncel.", "The program is up to date.", "Das Programm ist aktuell." } },
+            { "update.fail", new[] { "Güncelleme denetlenemedi. İnternet bağlantısını kontrol edin.", "Could not check for updates. Check the internet connection.", "Updates konnten nicht geprüft werden. Bitte die Internetverbindung prüfen." } },
             { "tool.manual", new[] { "Kılavuz", "Manual", "Handbuch" } },
             { "result", new[] { "Sonuç", "Result", "Ergebnis" } },
             { "invalid", new[] { "Geçersiz giriş", "Invalid input", "Ungültige Eingabe" } },
@@ -1204,66 +1196,68 @@ namespace Technoscope
         void Kaydir(string b) { try { var el = wb.Document.GetElementById(b); if (el != null) el.ScrollIntoView(true); } catch { } }
     }
 
-    // ================= Klasörlerim: görev çubuğu simgesinin sağ tık menüsü =================
-    static class Klasorler
+    // ================= Masaüstü kısayolu =================
+    static class Kisayol
     {
-        public const string Kimlik = "Technoscope.Tools";
-        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SetCurrentProcessExplicitAppUserModelID(string kimlik);
-
-        // Sabit kimlik: yeni sürümde exe adı değişse de menü aynı programa ait kalır
-        public static void KimlikVer(string kimlik) { try { SetCurrentProcessExplicitAppUserModelID(kimlik); } catch { } }
-
-        public static List<string> Liste()
+        public static string Yol
         {
-            return Ayar.Al("klasorler", "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Technoscope Tools.lnk"); }
         }
 
-        public static void Yaz(List<string> l) { Ayar.Koy("klasorler", string.Join("\n", l.ToArray())); }
+        static object Ozellik(object o, string ad) { return o.GetType().InvokeMember(ad, BindingFlags.GetProperty, null, o, null); }
+        static void Ayarla(object o, string ad, object deger) { o.GetType().InvokeMember(ad, BindingFlags.SetProperty, null, o, new[] { deger }); }
 
-        // Tırnakları ve sondaki \ işaretini atar; "D:" ise "D:\" yapar. Boşsa null.
-        public static string Duzelt(string yol)
+        static object Ac(string lnk)
         {
-            string y = (yol ?? "").Trim().Trim('"').Trim();
-            if (y.Length == 0 || y.IndexOf('"') >= 0) return null;
-            y = y.TrimEnd('\\');
-            if (y.Length == 0) return null;
-            return y.Length == 2 && y[1] == ':' ? y + "\\" : y;
+            var kabuk = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            return kabuk.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { lnk });
         }
 
-        public static string Ad(string yol)
+        public static void Yaz(string lnk, string exe)
         {
-            int i = yol.TrimEnd('\\').LastIndexOf('\\');
-            string ad = yol.TrimEnd('\\').Substring(i + 1);
-            return ad.Length == 2 && ad[1] == ':' ? yol : ad;
+            var k = Ac(lnk);
+            Ayarla(k, "TargetPath", exe);
+            Ayarla(k, "WorkingDirectory", Path.GetDirectoryName(exe));
+            Ayarla(k, "IconLocation", exe + ",0");
+            Ayarla(k, "Description", "Technoscope Tools");
+            k.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
         }
 
-        static string Explorer { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"); } }
+        public static string Hedef(string lnk) { return (string)Ozellik(Ac(lnk), "TargetPath"); }
 
-        // explorer.exe'ye verilecek bağımsız değişken ("D:\" tırnaksız, yoksa \" tırnağı bozar)
-        public static string Arguman(string yol) { return yol.EndsWith("\\") ? yol : "\"" + yol + "\""; }
-
-        public static Kabuk.JumpList Menu(IEnumerable<string> yollar)
+        // Güncellemede exe adı değişir: eski exe'yi (ya da artık olmayan bir dosyayı) gösteren kısayolu bu exe'ye çevirir
+        public static void Onar(string eskiExe)
         {
-            var menu = new Kabuk.JumpList();
-            string simge = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "shell32.dll");
-            foreach (var y in yollar)
-                menu.JumpItems.Add(new Kabuk.JumpTask
-                {
-                    Title = Ad(y), Description = y, ApplicationPath = Explorer, Arguments = Arguman(y),
-                    IconResourcePath = simge, IconResourceIndex = 3
-                });
-            return menu;
+            try
+            {
+                if (!File.Exists(Yol)) return;
+                string h = Hedef(Yol);
+                if (Path.GetFileName(h).StartsWith("Technoscope_Tools", StringComparison.OrdinalIgnoreCase)
+                    && (!File.Exists(h) || string.Equals(h, eskiExe, StringComparison.OrdinalIgnoreCase)))
+                    Yaz(Yol, Application.ExecutablePath);
+            }
+            catch { }
+        }
+    }
+
+    // v1.2'nin görev çubuğu sağ tık menüsünü (Klasörlerim) siler
+    static class EskiMenu
+    {
+        [ComImport, Guid("6332debf-87b5-4670-90c0-5e57b408a49e"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IHedefListesi
+        {
+            void SetAppID(); void BeginList(); void AppendCategory(); void AppendKnownCategory();
+            void AddUserTasks(); void CommitList(); void GetRemovedDestinations();
+            void DeleteList([MarshalAs(UnmanagedType.LPWStr)] string kimlik);
+            void AbortList();
         }
 
-        public static void MenuyuGuncelle()
-        {
-            if (Ayar.Kapali) return;
-            try { Menu(Liste()).Apply(); } catch { } // eski Windows / kısıtlı ortam: program yine çalışsın
-        }
+        [ComImport, Guid("77f10cf0-3db5-4966-b520-b7c54fd35ed6")]
+        class HedefListesi { }
 
-        public static void Ac(string yol)
+        public static void Sil()
         {
-            try { Process.Start(new ProcessStartInfo(Explorer, Arguman(yol)) { UseShellExecute = false }); } catch { }
+            try { ((IHedefListesi)new HedefListesi()).DeleteList("Technoscope.Tools"); } catch { }
         }
     }
 
@@ -1278,6 +1272,8 @@ namespace Technoscope
         static bool soruldu, indiriliyor;
         static string yeniSurum, zipAdres, sayfaAdres;
         static Action bulundu;
+        static LinkLabel sonLnk;
+        static bool denetleniyor;
 
         static bool TestModu()
         {
@@ -1314,6 +1310,7 @@ namespace Technoscope
             };
             by.Parent.Controls.Add(lnk);
             lnk.BringToFront();
+            sonLnk = lnk;
             Action goster = () =>
             {
                 if (lnk.IsDisposed || yeniSurum == null) return;
@@ -1337,7 +1334,7 @@ namespace Technoscope
             f.FormClosed += (o, e) => { lock (kilit) bulundu -= bul; };
             if (soruldu) return;
             soruldu = true;
-            new Thread(Sor) { IsBackground = true }.Start();
+            new Thread(() => Sor()) { IsBackground = true }.Start();
         }
 
         static HttpWebRequest Istek(string adres, int sure)
@@ -1350,7 +1347,30 @@ namespace Technoscope
             return r;
         }
 
-        static void Sor()
+        // "Güncellemeleri denetle" düğmesi: sonucu her durumda söyler
+        public static void Denetle(Form f, Func<bool> mesgul, string baslik, string mesgulYazi)
+        {
+            if (denetleniyor || indiriliyor) return;
+            denetleniyor = true;
+            new Thread(() =>
+            {
+                bool tamam = Sor();
+                try
+                {
+                    f.BeginInvoke((Action)(() =>
+                    {
+                        denetleniyor = false;
+                        if (!tamam) MessageBox.Show(f, Dil.S("update.fail"), baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        else if (yeniSurum != null && sonLnk != null && !sonLnk.IsDisposed) Tikla(f, sonLnk, mesgul, baslik, mesgulYazi);
+                        else MessageBox.Show(f, Dil.S("update.latest") + " (v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + ")", baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }));
+                }
+                catch { denetleniyor = false; }
+            }) { IsBackground = true }.Start();
+        }
+
+        // false: GitHub'a ulaşılamadı
+        static bool Sor()
         {
             try
             {
@@ -1360,10 +1380,10 @@ namespace Technoscope
                 using (var y = r.GetResponse())
                 using (var s = new StreamReader(y.GetResponseStream(), Encoding.UTF8)) j = s.ReadToEnd();
                 var m = Regex.Match(j, "\"tag_name\"\\s*:\\s*\"v?(\\d+)\\.(\\d+)");
-                if (!m.Success) return;
+                if (!m.Success) return false;
                 int maj = int.Parse(m.Groups[1].Value), min = int.Parse(m.Groups[2].Value);
                 var bu = Assembly.GetExecutingAssembly().GetName().Version;
-                if (maj < bu.Major || (maj == bu.Major && min <= bu.Minor)) return;
+                if (maj < bu.Major || (maj == bu.Major && min <= bu.Minor)) return true;
                 var z = Regex.Match(j, "\"browser_download_url\"\\s*:\\s*\"([^\"]+\\.zip)\"");
                 var h = Regex.Match(j, "\"html_url\"\\s*:\\s*\"([^\"]+/releases/tag/[^\"]+)\"");
                 zipAdres = z.Success ? z.Groups[1].Value : null;
@@ -1372,8 +1392,9 @@ namespace Technoscope
                 Action a;
                 lock (kilit) a = bulundu;
                 if (a != null) a();
+                return true;
             }
-            catch { } // İnternet yoksa sessizce geç
+            catch { return false; } // açılıştaki denetim sessizce geçer
         }
 
         static void SayfayiAc()
@@ -1490,7 +1511,9 @@ namespace Technoscope
             Tema.Yukle(AnaForm.AyarDosyasi);
             Ayar.Yukle(AnaForm.AyarDosyasi);
             Guncelleme.EskiyiSil();
-            Klasorler.KimlikVer(Klasorler.Kimlik);
+            int eskiSira = Array.IndexOf(args, "--eskisini-sil");
+            Kisayol.Onar(eskiSira >= 0 && eskiSira + 1 < args.Length ? args[eskiSira + 1] : null);
+            EskiMenu.Sil();
             do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
             return 0;
         }
@@ -1603,26 +1626,17 @@ namespace Technoscope
                 {
                     var kmd = Kilavuz.Md(kod);
                     var html = kmd == null ? "" : Kilavuz.Html(kmd);
-                    var eksik = new[] { "baslangic", "kurulum", "subnet", "video", "audio", "timecode", "refphase", "ntp", "dns", "ping", "port", "klasor", "guncelleme" }
+                    var eksik = new[] { "baslangic", "kurulum", "subnet", "video", "audio", "timecode", "refphase", "ntp", "dns", "ping", "port", "guncelleme" }
                         .Where(x => !html.Contains("id=\"" + x + "\"")).ToList();
                     k(kmd != null && eksik.Count == 0, "Kılavuz gömülü (" + kod + ")" + (eksik.Count > 0 ? " eksik: " + string.Join(",", eksik) : ""));
                 }
 
-                // Klasörlerim
-                k(Klasorler.Duzelt(" \"C:\\Yayin\\Grafik\\\" ") == "C:\\Yayin\\Grafik" && Klasorler.Duzelt("D:") == "D:\\" && Klasorler.Duzelt("  ") == null, "klasor path cleanup");
-                k(Klasorler.Ad("C:\\Yayin\\Grafik") == "Grafik" && Klasorler.Ad("D:\\") == "D:\\" && Klasorler.Ad("\\\\nas\\medya") == "medya", "klasor names");
-                k(Klasorler.Arguman("D:\\") == "D:\\" && Klasorler.Arguman("C:\\a b") == "\"C:\\a b\"", "klasor arguments");
-                Ayar.Koy("klasorler", ""); Klasorler.Yaz(new List<string> { "C:\\Windows", "D:\\" });
-                k(Klasorler.Liste().Count == 2 && Klasorler.Liste()[1] == "D:\\", "klasor list codec");
-                Ayar.Koy("klasorler", "");
-                Klasorler.KimlikVer(Klasorler.Kimlik + ".Test");
-                var menu = Klasorler.Menu(new[] { Environment.GetFolderPath(Environment.SpecialFolder.Windows) });
-                int reddedilen = 0, silinen = 0;
-                menu.JumpItemsRejected += (o, e) => reddedilen += e.RejectedItems.Count;
-                menu.JumpItemsRemovedByUser += (o, e) => silinen += e.RemovedItems.Count;
-                menu.Apply();
-                k(menu.JumpItems.Count == 1 && reddedilen == 0, "jump list applied (rejected " + reddedilen + ")");
-                new Kabuk.JumpList().Apply();
+                // Masaüstü kısayolu (geçici klasörde)
+                string lnk = Path.Combine(Path.GetTempPath(), "technoscope-test-" + Guid.NewGuid().ToString("N") + ".lnk");
+                Kisayol.Yaz(lnk, Application.ExecutablePath);
+                k(File.Exists(lnk) && string.Equals(Kisayol.Hedef(lnk), Application.ExecutablePath, StringComparison.OrdinalIgnoreCase), "desktop shortcut");
+                File.Delete(lnk);
+                EskiMenu.Sil();
 
                 // Çeviriler
                 var bozuk = Metinler.Tablo.Where(x => x.Value.Length != 3 || x.Value.Any(string.IsNullOrEmpty)).Select(x => x.Key).ToList();
@@ -1659,7 +1673,6 @@ namespace Technoscope
                 Tema.Koyu = a.Length > 3 && a[3] == "koyu";
                 Ayar.Kapali = true;
                 if (a.Length > 4) Ayar.Koy("son", a[4]);
-                if (a.Length > 4 && a[4] == "klasor") Klasorler.Yaz(new List<string> { "C:\\Yayin\\Grafikler", "D:\\Kayitlar", "\\\\nas\\medya" });
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 using (var f = new AnaForm { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), ShowInTaskbar = false })
@@ -1812,7 +1825,7 @@ namespace Technoscope
         internal static readonly string AyarDosyasi = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Technoscope", "TechnoscopeTools.txt");
         public static string Baslik { get { return "Technoscope Tools"; } }
-        public static readonly string[] Araclar = { "subnet", "video", "audio", "timecode", "refphase", "ntp", "dns", "ping", "port", "klasor" };
+        public static readonly string[] Araclar = { "subnet", "video", "audio", "timecode", "refphase", "ntp", "dns", "ping", "port" };
 
         const string YouTubeAdres = "https://www.youtube.com/@Technoscope_Tv";
         const string InstagramAdres = "https://www.instagram.com/technoscope_tv/";
@@ -1912,10 +1925,19 @@ namespace Technoscope
             bolum(Dil.S("sec.net"));
             foreach (var a in new[] { "ntp", "dns", "ping", "port" }) dugme(a, Dil.S("tool." + a));
             y += 8;
-            bolum(Dil.S("sec.short"));
-            dugme("klasor", Dil.S("tool.klasor"));
-            y += 8;
             dugme("manual", "📖  " + Dil.S("tool.manual"));
+            y += 8;
+            Action<string, string, Action> islem = (ad, yazi, tikla) =>
+            {
+                var b = new Button { Text = "  " + yazi, Location = new Point(6, y), Size = new Size(206, 34), Tag = "sabit", FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand, TabStop = false };
+                b.FlatAppearance.BorderSize = 0;
+                b.Click += (o, e) => tikla();
+                nav.Controls.Add(b);
+                navDugmeleri[ad] = b;
+                y += 36;
+            };
+            islem("kisayol", Dil.S("act.shortcut"), KisayolOlustur);
+            islem("guncelle", Dil.S("act.update"), () => Guncelleme.Denetle(this, () => pingCalisiyor, Baslik, Dil.T("Güncellemeden önce ping'i durdurun.", "Stop the ping before updating.", "Vor dem Aktualisieren bitte den Ping stoppen.")));
             var lblSurum = new Label { Text = "technoscope · v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(12, 556), AutoSize = true, ForeColor = Tema.IkincilAcik, Font = new Font("Segoe UI", 8.5f) };
             nav.Controls.Add(lblSurum);
 
@@ -1928,10 +1950,18 @@ namespace Technoscope
 
             FormClosing += (o, e) => { SayfayiKapat(); Ayar.Kaydet(AyarDosyasi); };
 
-            Klasorler.MenuyuGuncelle();
-
             string son = Ayar.Al("son", "subnet");
             Sec(Array.IndexOf(Araclar, son) >= 0 ? son : "subnet");
+        }
+
+        void KisayolOlustur()
+        {
+            try
+            {
+                Kisayol.Yaz(Kisayol.Yol, Application.ExecutablePath);
+                MessageBox.Show(this, Dil.S("shortcut.done"), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex) { MessageBox.Show(this, Dil.S("shortcut.fail") + "\n" + ex.Message, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         void YenidenAc()
@@ -1977,7 +2007,6 @@ namespace Technoscope
                 case "dns": return DnsSayfasi();
                 case "ping": return PingSayfasi();
                 case "port": return PortSayfasi();
-                case "klasor": return KlasorSayfasi();
             }
             return null;
         }
@@ -2594,104 +2623,6 @@ namespace Technoscope
             btn.Click += (o, e) => test();
             txt.KeyDown += (o, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; test(); } };
             txtPort.KeyDown += (o, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; test(); } };
-            return p;
-        }
-
-        // ---------- Klasörlerim ----------
-        Sayfa KlasorSayfasi()
-        {
-            var p = new Sayfa();
-            p.Bolum(S("tool.klasor"));
-            var txt = p.Metin(S("klasor.path"), null, "", true, 390);
-            var btnGozat = p.Dugme(S("klasor.browse"), Sayfa.X2, 130);
-            var btnEkle = p.Dugme(S("klasor.add"), Sayfa.X2 + 138, 130);
-            p.Y += 38;
-            var durum = p.Durum();
-            var liste = new ListBox
-            {
-                Location = new Point(Sayfa.X1, p.Y), Size = new Size(Sayfa.Gen - 2 * Sayfa.X1, 220), Font = new Font("Consolas", 10.5f),
-                IntegralHeight = false, HorizontalScrollbar = true, AllowDrop = true
-            };
-            p.Controls.Add(liste);
-            p.Y += 228;
-            var btnAc = p.Dugme(S("klasor.open"), Sayfa.X1, 130);
-            var btnKaldir = p.Dugme(S("klasor.remove"), Sayfa.X1 + 138, 130);
-            var btnYukari = p.Dugme(S("klasor.up"), Sayfa.X1 + 276, 130);
-            var btnAsagi = p.Dugme(S("klasor.down"), Sayfa.X1 + 414, 130);
-            p.Y += 40;
-            p.Not(S("klasor.hint"));
-
-            Action<List<string>, int> goster = (l, secili) =>
-            {
-                liste.Items.Clear();
-                foreach (var y in l) liste.Items.Add(y);
-                if (secili >= 0 && secili < l.Count) liste.SelectedIndex = secili;
-            };
-            Action<List<string>, int> kaydet = (l, secili) =>
-            {
-                Klasorler.Yaz(l);
-                Ayar.Kaydet(AyarDosyasi);
-                Klasorler.MenuyuGuncelle();
-                goster(l, secili);
-            };
-            Func<string, bool> ekle = yol =>
-            {
-                string y = Klasorler.Duzelt(yol);
-                if (y == null || !Directory.Exists(y)) { p.DurumYaz(durum, S("klasor.notfound"), Tema.Kirmizi); return false; }
-                p.DurumYaz(durum, "", Tema.Metin);
-                var l = Klasorler.Liste();
-                int i = l.FindIndex(x => string.Equals(x, y, StringComparison.OrdinalIgnoreCase));
-                if (i < 0) { l.Add(y); i = l.Count - 1; }
-                kaydet(l, i);
-                return true;
-            };
-            Action<int> tasi = yon =>
-            {
-                var l = Klasorler.Liste();
-                int i = liste.SelectedIndex, j = i + yon;
-                if (i < 0 || j < 0 || j >= l.Count) return;
-                string t = l[i]; l[i] = l[j]; l[j] = t;
-                kaydet(l, j);
-            };
-            Action ac = () =>
-            {
-                var y = liste.SelectedItem as string;
-                if (y == null) return;
-                if (!Directory.Exists(y)) { p.DurumYaz(durum, S("klasor.notfound"), Tema.Kirmizi); return; }
-                p.DurumYaz(durum, "", Tema.Metin);
-                Klasorler.Ac(y);
-            };
-            btnGozat.Click += (o, e) =>
-            {
-                using (var d = new FolderBrowserDialog { ShowNewFolderButton = false })
-                    if (d.ShowDialog(this) == DialogResult.OK) ekle(d.SelectedPath);
-            };
-            btnEkle.Click += (o, e) => { if (ekle(txt.Text)) txt.Text = ""; };
-            txt.KeyDown += (o, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; if (ekle(txt.Text)) txt.Text = ""; } };
-            btnAc.Click += (o, e) => ac();
-            liste.DoubleClick += (o, e) => ac();
-            liste.KeyDown += (o, e) =>
-            {
-                if (e.KeyCode == Keys.Enter) ac();
-                if (e.KeyCode == Keys.Delete) btnKaldir.PerformClick();
-            };
-            btnKaldir.Click += (o, e) =>
-            {
-                var l = Klasorler.Liste();
-                int i = liste.SelectedIndex;
-                if (i < 0 || i >= l.Count) return;
-                l.RemoveAt(i);
-                kaydet(l, Math.Min(i, l.Count - 1));
-            };
-            btnYukari.Click += (o, e) => tasi(-1);
-            btnAsagi.Click += (o, e) => tasi(1);
-            liste.DragEnter += (o, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy; };
-            liste.DragDrop += (o, e) =>
-            {
-                var yollar = e.Data.GetData(DataFormats.FileDrop) as string[];
-                if (yollar != null) foreach (var y in yollar) ekle(y);
-            };
-            goster(Klasorler.Liste(), 0);
             return p;
         }
 

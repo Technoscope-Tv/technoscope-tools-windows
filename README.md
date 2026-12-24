@@ -21,7 +21,6 @@ iPhone uygulaması **Technoscope Tools**'un Windows sürümü. Yayın ve IP ağ 
 - **Timecode:** toplama, çıkarma, kareye çevirme; 29.97/59.94 drop-frame.
 - **Referans Fazı (Genlock):** ms/µs gecikmeyi satır + µs ve satır + piksele çevirir; alternatif yazım, pozitif eşdeğer, kayıtlı seviyeler, ters hesap, cihaz piksel ofseti. BB 625/525, 720p, 1080i/p, 2160p.
 - **NTP Kontrol, DNS Sorgu, Ping, Port Testi.**
-- **Klasörlerim:** sık açılan klasörler, görev çubuğu simgesine sağ tıklayınca açılır.
 - **Kullanım kılavuzu:** programda **?** ya da **F1** (internetsiz) · [Türkçe](kilavuz/tr.md) · [English](kilavuz/en.md) · [Deutsch](kilavuz/de.md)
 - **Türkçe, English, Deutsch** · koyu / açık tema · soran güncelleme
 
