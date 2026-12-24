@@ -190,6 +190,19 @@ Tests whether a TCP port on a device is open.
 - **No answer:** the device is off, unreachable, or a firewall silently drops the port.
 - Only TCP can be tested; UDP ports (e.g. PTP, NTP) cannot be tested this way.
 
+## My Folders {#klasor}
+
+Open the folders you use often from the taskbar.
+
+1. Open **My Folders** in the left menu.
+2. Pick a folder with **Browse…**, type the path and press **Add**, or drag a folder onto the list.
+3. **Right-click** the program icon on the taskbar and choose the folder.
+
+- To use it while the program is closed, right-click the icon and choose **Pin to taskbar**.
+- **▲ / ▼** change the order, **Remove** takes a folder off the list (the folder itself is not touched).
+- Network folders work too (\\\\server\\share).
+- The exe name changes with an update, so unpin and pin the icon again afterwards.
+
 ## Language and theme {#ayarlar}
 
 - **Language:** Türkçe, English or Deutsch from the list in the header.

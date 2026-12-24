@@ -190,6 +190,19 @@ Prüft, ob ein TCP-Port eines Geräts offen ist.
 - **Keine Antwort:** Gerät aus, nicht erreichbar oder eine Firewall verwirft den Port stillschweigend.
 - Nur TCP lässt sich testen; UDP-Ports (z. B. PTP, NTP) nicht.
 
+## Meine Ordner {#klasor}
+
+Häufig benutzte Ordner direkt aus der Taskleiste öffnen.
+
+1. Links **Meine Ordner** öffnen.
+2. Mit **Durchsuchen…** einen Ordner wählen, den Pfad eingeben und **Hinzufügen** drücken, oder einen Ordner auf die Liste ziehen.
+3. Das Programmsymbol in der Taskleiste mit der **rechten Maustaste** anklicken und den Ordner wählen.
+
+- Für die Nutzung bei geschlossenem Programm: Rechtsklick auf das Symbol, **An Taskleiste anheften**.
+- **▲ / ▼** ändern die Reihenfolge, **Entfernen** nimmt den Ordner aus der Liste (der Ordner selbst bleibt).
+- Netzwerkordner gehen auch (\\\\server\\freigabe).
+- Nach einem Update heißt die exe anders: das Symbol lösen und neu anheften.
+
 ## Sprache und Design {#ayarlar}
 
 - **Sprache:** Türkçe, English oder Deutsch in der Liste im Kopfbereich.

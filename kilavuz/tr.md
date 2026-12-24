@@ -190,6 +190,19 @@ Bir cihazın TCP portunun açık olup olmadığını test eder.
 - **Yanıt yok:** cihaz kapalı, ulaşılamıyor ya da güvenlik duvarı portu sessizce engelliyor.
 - Sadece TCP test edilebilir; UDP portları (ör. PTP, NTP) bu yolla test edilemez.
 
+## Klasörlerim {#klasor}
+
+Sık açtığınız klasörleri görev çubuğundan tek tıkla açın.
+
+1. Sol menüden **Klasörlerim**'i açın.
+2. **Gözat…** ile klasör seçin, yolu yazıp **Ekle**'ye basın ya da klasörü listeye sürükleyin.
+3. Görev çubuğundaki program simgesine **sağ tıklayın** ve klasörün adını seçin.
+
+- Program kapalıyken de kullanmak için simgeye sağ tıklayıp **Görev çubuğuna sabitle**'yi seçin.
+- **▲ / ▼** sırayı değiştirir, **Kaldır** klasörü listeden çıkarır (klasörün kendisine dokunmaz).
+- Ağ klasörleri de eklenebilir (\\\\sunucu\\paylaşım).
+- Güncellemeden sonra exe adı değiştiği için sabitlenmiş simgeyi kaldırıp yeniden sabitleyin.
+
 ## Dil ve tema {#ayarlar}
 
 - **Dil:** başlıktaki listeden Türkçe, English ya da Deutsch.
