@@ -1,4 +1,4 @@
-# Technoscope Tools · Handbuch {#baslangic}
+# Technoscope BE Tools · Handbuch {#baslangic}
 
 Windows 10 und 11 · by Kamil Özgen · Technoscope
 
@@ -11,7 +11,7 @@ Feldwerkzeuge für Broadcast- und IP-Netzwerk-Ingenieure. Rechnet genauso wie di
 
 ## Installation {#kurulum}
 
-1. Die neueste `Technoscope_Tools_vX.Y.zip` von der Seite **Releases** auf GitHub oder von technoscopetv.com herunterladen.
+1. Die neueste `Technoscope_BE_Tools_vX.Y.zip` von der Seite **Releases** auf GitHub oder von technoscopetv.com herunterladen.
 2. In einen Ordner entpacken und die exe doppelklicken. Keine Installation und keine Administratorrechte nötig.
 3. Das Programm ist nicht signiert, daher kann Windows vor einem unbekannten Herausgeber warnen: **Weitere Informationen → Trotzdem ausführen**.
 
@@ -197,7 +197,7 @@ Prüft, ob ein TCP-Port eines Geräts offen ist.
 
 ## Desktop-Verknüpfung {#kisayol}
 
-**Desktop-Verknüpfung erstellen** im linken Menü legt die Verknüpfung "Technoscope Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
+**Desktop-Verknüpfung erstellen** im linken Menü legt die Verknüpfung "Technoscope BE Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
 
 ## Aktualisierung {#guncelleme}
 

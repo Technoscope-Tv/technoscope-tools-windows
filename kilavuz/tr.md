@@ -1,4 +1,4 @@
-# Technoscope Tools · Kullanım kılavuzu {#baslangic}
+# Technoscope BE Tools · Kullanım kılavuzu {#baslangic}
 
 Windows 10 ve 11 · by Kamil Özgen · Technoscope
 
@@ -11,7 +11,7 @@ Yayın ve IP ağ mühendisleri için saha araçları. iPhone uygulaması **Techn
 
 ## Kurulum {#kurulum}
 
-1. GitHub'daki **Releases** sayfasından ya da technoscopetv.com'dan son `Technoscope_Tools_vX.Y.zip` dosyasını indirin.
+1. GitHub'daki **Releases** sayfasından ya da technoscopetv.com'dan son `Technoscope_BE_Tools_vX.Y.zip` dosyasını indirin.
 2. Zip'i bir klasöre açın ve exe'ye çift tıklayın. Kurulum ve yönetici izni gerekmez.
 3. Program imzasız olduğu için Windows "bilinmeyen yayıncı" uyarısı verebilir: **Ek bilgi → Yine de çalıştır**.
 
@@ -197,7 +197,7 @@ Bir cihazın TCP portunun açık olup olmadığını test eder.
 
 ## Masaüstü kısayolu {#kisayol}
 
-Sol menüdeki **Masaüstü kısayolu oluştur** düğmesi masaüstüne "Technoscope Tools" kısayolu koyar. Güncellemeden sonra kısayol kendiliğinden yeni sürümü gösterir.
+Sol menüdeki **Masaüstü kısayolu oluştur** düğmesi masaüstüne "Technoscope BE Tools" kısayolu koyar. Güncellemeden sonra kısayol kendiliğinden yeni sürümü gösterir.
 
 ## Güncelleme {#guncelleme}
 

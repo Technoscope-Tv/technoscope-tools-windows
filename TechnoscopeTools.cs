@@ -1,4 +1,4 @@
-// Technoscope Tools (Windows)
+// Technoscope BE Tools (Windows; BE = Broadcast Engineer)
 // by Kamil Özgen · Technoscope — MIT License
 // Yayın ve IP ağ mühendisleri için saha araçları: alt ağ, ST 2110 video/ses, timecode, referans fazı, NTP, DNS, ping, port.
 // iOS uygulaması "Technoscope Tools" ile aynı hesaplar (Windows, .NET Framework 4.x, tek dosya, harici kütüphane yok)
@@ -21,13 +21,13 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Technoscope Tools")]
-[assembly: AssemblyProduct("Technoscope Tools")]
+[assembly: AssemblyTitle("Technoscope BE Tools")]
+[assembly: AssemblyProduct("Technoscope BE Tools")]
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın ve IP ağ saha araçları")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace Technoscope
 {
@@ -1201,7 +1201,7 @@ namespace Technoscope
     {
         public static string Yol
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Technoscope Tools.lnk"); }
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Technoscope BE Tools.lnk"); }
         }
 
         static object Ozellik(object o, string ad) { return o.GetType().InvokeMember(ad, BindingFlags.GetProperty, null, o, null); }
@@ -1219,22 +1219,34 @@ namespace Technoscope
             Ayarla(k, "TargetPath", exe);
             Ayarla(k, "WorkingDirectory", Path.GetDirectoryName(exe));
             Ayarla(k, "IconLocation", exe + ",0");
-            Ayarla(k, "Description", "Technoscope Tools");
+            Ayarla(k, "Description", "Technoscope BE Tools");
             k.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
         }
 
         public static string Hedef(string lnk) { return (string)Ozellik(Ac(lnk), "TargetPath"); }
 
-        // Güncellemede exe adı değişir: eski exe'yi (ya da artık olmayan bir dosyayı) gösteren kısayolu bu exe'ye çevirir
+        // v1.3 ve öncesinin kısayol adı
+        static string EskiYol
+        {
+            get { return Path.Combine(Path.GetDirectoryName(Yol), "Technoscope Tools.lnk"); }
+        }
+
+        // Kısayol bu programın eski exe'sini (ya da artık olmayan bir exe'sini) mi gösteriyor?
+        static bool Eskimis(string lnk, string eskiExe)
+        {
+            if (!File.Exists(lnk)) return false;
+            string h = Hedef(lnk), ad = Path.GetFileName(h);
+            return (ad.StartsWith("Technoscope_Tools", StringComparison.OrdinalIgnoreCase) || ad.StartsWith("Technoscope_BE_Tools", StringComparison.OrdinalIgnoreCase))
+                && (!File.Exists(h) || string.Equals(h, eskiExe, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Güncellemede exe adı değişir: eskimiş kısayolu bu exe'ye çevirir; eski adlı kısayolu yeni adıyla değiştirir
         public static void Onar(string eskiExe)
         {
             try
             {
-                if (!File.Exists(Yol)) return;
-                string h = Hedef(Yol);
-                if (Path.GetFileName(h).StartsWith("Technoscope_Tools", StringComparison.OrdinalIgnoreCase)
-                    && (!File.Exists(h) || string.Equals(h, eskiExe, StringComparison.OrdinalIgnoreCase)))
-                    Yaz(Yol, Application.ExecutablePath);
+                if (Eskimis(EskiYol, eskiExe)) { Yaz(Yol, Application.ExecutablePath); File.Delete(EskiYol); }
+                else if (Eskimis(Yol, eskiExe)) Yaz(Yol, Application.ExecutablePath);
             }
             catch { }
         }
@@ -1824,7 +1836,7 @@ namespace Technoscope
 
         internal static readonly string AyarDosyasi = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Technoscope", "TechnoscopeTools.txt");
-        public static string Baslik { get { return "Technoscope Tools"; } }
+        public static string Baslik { get { return "Technoscope BE Tools"; } }
         public static readonly string[] Araclar = { "subnet", "video", "audio", "timecode", "refphase", "ntp", "dns", "ping", "port" };
 
         const string YouTubeAdres = "https://www.youtube.com/@Technoscope_Tv";
@@ -1891,7 +1903,7 @@ namespace Technoscope
             KeyPreview = true;
             KeyDown += (o, e) => { if (e.KeyCode == Keys.F1) { e.Handled = true; KilavuzForm.Goster(seciliArac); } };
             SosyalEkle(header, 870);
-            header.Controls.Add(new Label { Text = "Technoscope Tools", Location = new Point(126, 22), AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 20f), BackColor = Koyu });
+            header.Controls.Add(new Label { Text = "Technoscope BE Tools", Location = new Point(126, 22), AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 20f), BackColor = Koyu });
             header.Controls.Add(new Label { Text = Dil.S("app.subtitle") + "  ·  ST 2110 · AES67 · Genlock · NTP · DNS", Location = new Point(129, 64), AutoSize = true, UseMnemonic = false, ForeColor = AcikMavi, Font = new Font("Segoe UI", 10.5f), BackColor = Koyu });
             var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope  ·  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(129, 86), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
             header.Controls.Add(lblBy);
@@ -2726,7 +2738,7 @@ namespace Technoscope
         void MailAc()
         {
             string surum = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
-            string konu = Dil.T("Technoscope Tools – Soru / Öneri", "Technoscope Tools – Question / Feedback", "Technoscope Tools – Frage / Feedback");
+            string konu = Dil.T("Technoscope BE Tools – Soru / Öneri", "Technoscope BE Tools – Question / Feedback", "Technoscope BE Tools – Frage / Feedback");
             string govde = Dil.T("Merhaba,\n\n\n\n", "Hello,\n\n\n\n", "Hallo,\n\n\n\n") +
                            "---\n" + Dil.T("Program sürümü: ", "Program version: ", "Programmversion: ") + surum +
                            "\nWindows: " + Environment.OSVersion.Version;

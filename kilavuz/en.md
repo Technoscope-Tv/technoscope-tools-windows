@@ -1,4 +1,4 @@
-# Technoscope Tools · User manual {#baslangic}
+# Technoscope BE Tools · User manual {#baslangic}
 
 Windows 10 and 11 · by Kamil Özgen · Technoscope
 
@@ -11,7 +11,7 @@ Field tools for broadcast and IP network engineers. It does the same calculation
 
 ## Installation {#kurulum}
 
-1. Download the latest `Technoscope_Tools_vX.Y.zip` from the **Releases** page on GitHub or from technoscopetv.com.
+1. Download the latest `Technoscope_BE_Tools_vX.Y.zip` from the **Releases** page on GitHub or from technoscopetv.com.
 2. Unzip it into a folder and double-click the exe. No installation or administrator rights needed.
 3. The program is not code-signed, so Windows may warn about an unknown publisher: **More info → Run anyway**.
 
@@ -197,7 +197,7 @@ Tests whether a TCP port on a device is open.
 
 ## Desktop shortcut {#kisayol}
 
-**Create desktop shortcut** in the left menu puts a "Technoscope Tools" shortcut on the desktop. After an update the shortcut points to the new version by itself.
+**Create desktop shortcut** in the left menu puts a "Technoscope BE Tools" shortcut on the desktop. After an update the shortcut points to the new version by itself.
 
 ## Updates {#guncelleme}
 
