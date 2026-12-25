@@ -26,8 +26,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("Yayın ve IP ağ saha araçları")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace Technoscope
 {
@@ -76,7 +76,6 @@ namespace Technoscope
             { "tool.dns", new[] { "DNS Sorgu", "DNS Lookup", "DNS-Abfrage" } },
             { "tool.ping", new[] { "Ping", "Ping", "Ping" } },
             { "tool.port", new[] { "Port Testi", "Port Test", "Port-Test" } },
-            { "act.shortcut", new[] { "Masaüstü kısayolu oluştur", "Create desktop shortcut", "Desktop-Verknüpfung erstellen" } },
             { "act.update", new[] { "Güncellemeleri denetle", "Check for updates", "Nach Updates suchen" } },
             { "shortcut.done", new[] { "Masaüstüne kısayol oluşturuldu.", "A shortcut was created on the desktop.", "Die Verknüpfung wurde auf dem Desktop erstellt." } },
             { "shortcut.fail", new[] { "Kısayol oluşturulamadı:", "The shortcut could not be created:", "Die Verknüpfung konnte nicht erstellt werden:" } },
@@ -1360,10 +1359,12 @@ namespace Technoscope
         }
 
         // "Güncellemeleri denetle" düğmesi: sonucu her durumda söyler
-        public static void Denetle(Form f, Func<bool> mesgul, string baslik, string mesgulYazi)
+        public static void Denetle(Form f, LinkLabel dugme, Func<bool> mesgul, string baslik, string mesgulYazi)
         {
             if (denetleniyor || indiriliyor) return;
             denetleniyor = true;
+            string yazi = dugme.Text;
+            dugme.Text = Dil.T("Denetleniyor…", "Checking…", "Wird geprüft…");
             new Thread(() =>
             {
                 bool tamam = Sor();
@@ -1372,6 +1373,7 @@ namespace Technoscope
                     f.BeginInvoke((Action)(() =>
                     {
                         denetleniyor = false;
+                        dugme.Text = yazi;
                         if (!tamam) MessageBox.Show(f, Dil.S("update.fail"), baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         else if (yeniSurum != null && sonLnk != null && !sonLnk.IsDisposed) Tikla(f, sonLnk, mesgul, baslik, mesgulYazi);
                         else MessageBox.Show(f, Dil.S("update.latest") + " (v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2) + ")", baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -1938,18 +1940,6 @@ namespace Technoscope
             foreach (var a in new[] { "ntp", "dns", "ping", "port" }) dugme(a, Dil.S("tool." + a));
             y += 8;
             dugme("manual", "📖  " + Dil.S("tool.manual"));
-            y += 8;
-            Action<string, string, Action> islem = (ad, yazi, tikla) =>
-            {
-                var b = new Button { Text = "  " + yazi, Location = new Point(6, y), Size = new Size(206, 34), Tag = "sabit", FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleLeft, Cursor = Cursors.Hand, TabStop = false };
-                b.FlatAppearance.BorderSize = 0;
-                b.Click += (o, e) => tikla();
-                nav.Controls.Add(b);
-                navDugmeleri[ad] = b;
-                y += 36;
-            };
-            islem("kisayol", Dil.S("act.shortcut"), KisayolOlustur);
-            islem("guncelle", Dil.S("act.update"), () => Guncelleme.Denetle(this, () => pingCalisiyor, Baslik, Dil.T("Güncellemeden önce ping'i durdurun.", "Stop the ping before updating.", "Vor dem Aktualisieren bitte den Ping stoppen.")));
             var lblSurum = new Label { Text = "technoscope · v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(12, 556), AutoSize = true, ForeColor = Tema.IkincilAcik, Font = new Font("Segoe UI", 8.5f) };
             nav.Controls.Add(lblSurum);
 
@@ -1957,8 +1947,12 @@ namespace Technoscope
             icerik = new Panel { Location = new Point(244, 130), Size = new Size(724, 584), BorderStyle = BorderStyle.FixedSingle, AutoScroll = true };
             Controls.Add(icerik);
 
-            lblAltDurum = new Label { Location = new Point(16, 724), Size = new Size(948, 22), ForeColor = Tema.IkincilAcik, Text = Dil.S("copyhint") };
+            lblAltDurum = new Label { Location = new Point(230, 728), Size = new Size(738, 22), ForeColor = Tema.IkincilAcik, Text = Dil.S("copyhint") };
             Controls.Add(lblAltDurum);
+            // Diğer programlarla aynı yer: pencerenin sol altı
+            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung erstellen"), Location = new Point(12, 722), Size = new Size(206, 30), FlatStyle = FlatStyle.System };
+            btnKisayol.Click += (o, e) => KisayolOlustur();
+            Controls.Add(btnKisayol);
 
             FormClosing += (o, e) => { SayfayiKapat(); Ayar.Kaydet(AyarDosyasi); };
 
@@ -1971,7 +1965,7 @@ namespace Technoscope
             try
             {
                 Kisayol.Yaz(Kisayol.Yol, Application.ExecutablePath);
-                MessageBox.Show(this, Dil.S("shortcut.done"), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                lblAltDurum.Text = Dil.S("shortcut.done");
             }
             catch (Exception ex) { MessageBox.Show(this, Dil.S("shortcut.fail") + "\n" + ex.Message, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
@@ -2733,6 +2727,11 @@ namespace Technoscope
             ipucu.SetToolTip(lnkGit, Dil.T("Yeni sürümler", "New versions", "Neue Versionen"));
             header.Controls.Add(lnkGit);
             lnkGit.Left = lnkMail.Right + 4;
+            // Diğer programlarla aynı yer: İletişim'in solunda
+            var lnkGuncelle = new LinkLabel { Text = S("act.update"), AutoSize = true, Location = new Point(x0, 88), BackColor = Koyu, LinkColor = AcikMavi, ActiveLinkColor = Color.White, LinkBehavior = LinkBehavior.HoverUnderline, Font = new Font("Segoe UI", 9f) };
+            lnkGuncelle.LinkClicked += (o, e) => Guncelleme.Denetle(this, lnkGuncelle, () => pingCalisiyor, Baslik, Dil.T("Güncellemeden önce ping'i durdurun.", "Stop the ping before updating.", "Vor dem Aktualisieren bitte den Ping stoppen."));
+            header.Controls.Add(lnkGuncelle);
+            lnkGuncelle.Left = x0 - lnkGuncelle.PreferredWidth - 14;
         }
 
         void MailAc()

@@ -197,7 +197,7 @@ Bir cihazın TCP portunun açık olup olmadığını test eder.
 
 ## Masaüstü kısayolu {#kisayol}
 
-Sol menüdeki **Masaüstü kısayolu oluştur** düğmesi masaüstüne "Technoscope BE Tools" kısayolu koyar. Güncellemeden sonra kısayol kendiliğinden yeni sürümü gösterir.
+Sol alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "Technoscope BE Tools" kısayolu koyar. Güncellemeden sonra kısayol kendiliğinden yeni sürümü gösterir.
 
 ## Güncelleme {#guncelleme}
 
@@ -209,7 +209,7 @@ Program açılışta internetten yeni sürüm olup olmadığına bir kez bakar. 
 - Ping çalışıyorsa önce durdurun.
 - Ayarlarınız korunur.
 - Program yazılamayan bir klasördeyse sürüm sayfası tarayıcıda açılır; yeni zip'i oradan indirin.
-- İstediğiniz zaman sol menüdeki **Güncellemeleri denetle** düğmesiyle de bakabilirsiniz.
+- İstediğiniz zaman başlıkta İletişim’in solundaki **Güncellemeleri denetle** bağlantısıyla de bakabilirsiniz.
 
 ## İletişim {#iletisim}
 

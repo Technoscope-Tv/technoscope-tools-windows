@@ -197,7 +197,7 @@ Prüft, ob ein TCP-Port eines Geräts offen ist.
 
 ## Desktop-Verknüpfung {#kisayol}
 
-**Desktop-Verknüpfung erstellen** im linken Menü legt die Verknüpfung "Technoscope BE Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
+**Desktop-Verknüpfung erstellen** unten links legt die Verknüpfung "Technoscope BE Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
 
 ## Aktualisierung {#guncelleme}
 
@@ -209,7 +209,7 @@ Beim Start prüft das Programm einmal im Internet, ob es eine neue Version gibt.
 - Läuft ein Ping, ihn zuerst stoppen.
 - Ihre Einstellungen bleiben erhalten.
 - Liegt das Programm in einem Ordner ohne Schreibrecht, öffnet sich die Release-Seite im Browser; dort die neue Zip-Datei laden.
-- Mit **Nach Updates suchen** im linken Menü kann jederzeit selbst geprüft werden.
+- Mit **Nach Updates suchen** im Kopfbereich neben Kontakt kann jederzeit selbst geprüft werden.
 
 ## Kontakt {#iletisim}
 

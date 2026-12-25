@@ -197,7 +197,7 @@ Tests whether a TCP port on a device is open.
 
 ## Desktop shortcut {#kisayol}
 
-**Create desktop shortcut** in the left menu puts a "Technoscope BE Tools" shortcut on the desktop. After an update the shortcut points to the new version by itself.
+**Create desktop shortcut** at the bottom left puts a "Technoscope BE Tools" shortcut on the desktop. After an update the shortcut points to the new version by itself.
 
 ## Updates {#guncelleme}
 
@@ -209,7 +209,7 @@ When it starts, the program checks once on the internet whether a new version ex
 - If a ping is running, stop it first.
 - Your settings are kept.
 - If the program is in a folder it cannot write to, the release page opens in your browser; download the new zip there.
-- You can also check at any time with **Check for updates** in the left menu.
+- You can also check at any time with **Check for updates** next to Contact in the header.
 
 ## Contact {#iletisim}
 
