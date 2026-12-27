@@ -197,7 +197,7 @@ Bir cihazın TCP portunun açık olup olmadığını test eder.
 
 ## Masaüstü kısayolu {#kisayol}
 
-Sol alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "Technoscope BE Tools" kısayolu koyar. Güncellemeden sonra kısayol kendiliğinden yeni sürümü gösterir.
+Sol alttaki **Masaüstüne kısayol oluştur** düğmesi masaüstüne "BE Tools" kısayolu koyar. Güncellemeden sonra kısayol kendiliğinden yeni sürümü gösterir.
 
 ## Güncelleme {#guncelleme}
 

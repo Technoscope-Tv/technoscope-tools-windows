@@ -197,7 +197,7 @@ Tests whether a TCP port on a device is open.
 
 ## Desktop shortcut {#kisayol}
 
-**Create desktop shortcut** at the bottom left puts a "Technoscope BE Tools" shortcut on the desktop. After an update the shortcut points to the new version by itself.
+**Create desktop shortcut** at the bottom left puts a "BE Tools" shortcut on the desktop. After an update the shortcut points to the new version by itself.
 
 ## Updates {#guncelleme}
 

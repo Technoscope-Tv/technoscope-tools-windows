@@ -197,7 +197,7 @@ Prüft, ob ein TCP-Port eines Geräts offen ist.
 
 ## Desktop-Verknüpfung {#kisayol}
 
-**Desktop-Verknüpfung erstellen** unten links legt die Verknüpfung "Technoscope BE Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
+**Desktop-Verknüpfung erstellen** unten links legt die Verknüpfung "BE Tools" auf den Desktop. Nach einem Update zeigt sie von selbst auf die neue Version.
 
 ## Aktualisierung {#guncelleme}
 
