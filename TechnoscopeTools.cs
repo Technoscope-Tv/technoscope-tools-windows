@@ -1553,6 +1553,9 @@ namespace Technoscope
         public static bool Yeniden;
         public static Point? SonKonum;
         [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int surec);
+        const string GosterAdi = "Local\\Technoscope.BETools.Goster";
+        public static EventWaitHandle Goster; // başka bir açma denemesi bu işareti verir
 
         [STAThread]
         static int Main(string[] args)
@@ -1565,11 +1568,14 @@ namespace Technoscope
             Application.SetCompatibleTextRenderingDefault(false);
             Tema.Yukle(AnaForm.AyarDosyasi);
             Ayar.Yukle(AnaForm.AyarDosyasi);
-            // Saatin yanında gizli duran bir kopya varsa ikincisi açılmaz, o pencere gelir
-            if (Array.IndexOf(args, "--eskisini-sil") < 0)
+            // Program ikinci kez açılmaz: açık olan kopyaya "öne gel" denir. Güncellemede (--eskisini-sil)
+            // eski kopya henüz kapanıyor olabilir; yeni sürüm yine de açılır.
+            bool ilk;
+            Goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi, out ilk);
+            if (!ilk && Array.IndexOf(args, "--eskisini-sil") < 0)
             {
-                EventWaitHandle gizli;
-                if (EventWaitHandle.TryOpenExisting(AnaForm.GosterAdi, out gizli)) { gizli.Set(); gizli.Close(); return 0; }
+                if (Array.IndexOf(args, WindowsBaslat.Arg) < 0) { AllowSetForegroundWindow(-1); Goster.Set(); }
+                return 0;
             }
             Guncelleme.EskiyiSil();
             int eskiSira = Array.IndexOf(args, "--eskisini-sil");
@@ -2012,6 +2018,7 @@ namespace Technoscope
             Controls.Add(btnKisayol);
             new ToolTip().SetToolTip(btnKisayol, Dil.T("Masaüstüne BE Tools kısayolu koyar", "Puts the BE Tools shortcut on the desktop", "Legt die Verknüpfung BE Tools auf den Desktop"));
             OnayKutulariEkle();
+            OneGelmeyiDinle();
 
             FormClosing += (o, e) =>
             {
@@ -2022,6 +2029,7 @@ namespace Technoscope
                     TepsiyeAl();
                     return;
                 }
+                if (gosterSaat != null) gosterSaat.Dispose();
                 TepsiKaldir();
                 SayfayiKapat();
                 Ayar.Kaydet(AyarDosyasi);
@@ -2032,9 +2040,9 @@ namespace Technoscope
         }
 
         // ---------- Onay kutuları ve saatin yanındaki simge ----------
-        internal const string GosterAdi = "Local\\Technoscope.BETools.Goster";
         internal static bool GizliBasla; // Windows açılışında saatin yanında başlanacak
-        NotifyIcon tepsi; EventWaitHandle goster; System.Windows.Forms.Timer gosterSaat; bool cikiliyor;
+        NotifyIcon tepsi; System.Windows.Forms.Timer gosterSaat; bool cikiliyor;
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr pencere);
 
         CheckBox Kutu(string yazi, int y, bool isaretli)
         {
@@ -2075,30 +2083,32 @@ namespace Technoscope
             Hide();
             if (tepsi != null) return;
             var menu = new ContextMenuStrip();
-            menu.Items.Add(Dil.T("Programı aç", "Open", "Öffnen"), null, (o, e) => TepsidenAc());
+            menu.Items.Add(Dil.T("Programı aç", "Open", "Öffnen"), null, (o, e) => OneGetir());
             menu.Items.Add(Dil.T("Çıkış", "Exit", "Beenden"), null, (o, e) => { cikiliyor = true; Close(); });
             tepsi = new NotifyIcon { Icon = Icon ?? SystemIcons.Application, Text = KisaAd, ContextMenuStrip = menu, Visible = true };
-            tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) TepsidenAc(); };
-            // Kısayola yeniden basılırsa Main bu işareti verir
-            goster = new EventWaitHandle(false, EventResetMode.AutoReset, GosterAdi);
+            tepsi.MouseClick += (o, e) => { if (e.Button == MouseButtons.Left) OneGetir(); };
+        }
+
+        // Kısayola yeniden basılınca (açık, küçültülmüş ya da saatin yanında) bu pencere öne gelir
+        void OneGelmeyiDinle()
+        {
             gosterSaat = new System.Windows.Forms.Timer { Interval = 300 };
-            gosterSaat.Tick += (o, e) => { if (goster != null && goster.WaitOne(0)) TepsidenAc(); };
+            gosterSaat.Tick += (o, e) => { if (Program.Goster != null && Program.Goster.WaitOne(0)) OneGetir(); };
             gosterSaat.Start();
         }
 
-        void TepsidenAc()
+        void OneGetir()
         {
             Show();
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
+            SetForegroundWindow(Handle);
             // Menünün kendi tıklaması bitmeden menü atılmasın
             BeginInvoke((Action)TepsiKaldir);
         }
 
         void TepsiKaldir()
         {
-            if (gosterSaat != null) { gosterSaat.Dispose(); gosterSaat = null; }
-            if (goster != null) { goster.Close(); goster = null; }
             if (tepsi != null) { tepsi.Visible = false; tepsi.Dispose(); tepsi = null; }
         }
 

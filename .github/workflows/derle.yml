@@ -39,6 +39,18 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Test başarısız" }
+      - name: Tek kopya denemesi
+        shell: pwsh
+        run: |
+          Add-Type -Namespace T -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsIconic(System.IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h, int c);'
+          function Say { @(Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($env:EXE)) -ErrorAction SilentlyContinue).Count }
+          $a = Start-Process ".\$env:EXE" -PassThru; Start-Sleep 5; $a.Refresh(); $h = $a.MainWindowHandle
+          [T.W]::ShowWindow($h, 6) | Out-Null; Start-Sleep 1; "kucultuldu: $([T.W]::IsIconic($h))"
+          Start-Process ".\$env:EXE"; Start-Sleep 4; "ikinci acma sonrasi kopya: $(Say)  kucuk mu: $([T.W]::IsIconic($h))"
+          if ((Say) -ne 1 -or [T.W]::IsIconic($h)) { throw "Tek kopya denemesi basarisiz" }
+          Start-Process ".\$env:EXE" -ArgumentList "--eskisini-sil","yok.exe"; Start-Sleep 4; "guncelleme acilisi sonrasi kopya: $(Say)"
+          if ((Say) -ne 2) { throw "Guncelleme acilisi engellendi" }
+          Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($env:EXE)) | Stop-Process
       - name: Ekran görüntüleri
         shell: pwsh
         continue-on-error: true
